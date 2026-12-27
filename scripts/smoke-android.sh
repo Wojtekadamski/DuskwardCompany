@@ -2,7 +2,7 @@
 set -euo pipefail
 mkdir -p screenshots
 out=$(mktemp -d)
-trap 'rm -rf "$out"' EXIT
+trap 'status=$?; adb logcat -d -s DuskwardSmoke:I || true; rm -rf "$out"; exit "$status"' EXIT
 javac -encoding UTF-8 -source 17 -target 17 -d "$out" $(find core/src/main/java -name '*.java') tests/SmokeSave.java
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 adb shell pm clear pl.duskward.company.debug
@@ -23,7 +23,7 @@ print(round(left+(w-1000*s)/2+x*s),round(top+(h-600*s)/2+y*s))
 PY
 )
   echo "Tap $1,$2 => $px,$py"
-  adb shell input tap "$px" "$py"
+  adb shell input touchscreen tap "$px" "$py"
   sleep 1
 }
 assert_mode() {

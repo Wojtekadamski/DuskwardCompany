@@ -84,7 +84,26 @@ final class GameView extends View {
     void reward(){header("Zwycięstwo");txt("Wybierz jeden przedmiot dla kompanii.",55,126,22,INK);for(int i=0;i<g.loot.size();i++){int id=i;float x=55+i*300;border(x,158,285,270,LINE);Gear.Item it=g.loot.get(i);title(it.rarity().label,x+15,202,23);itemPanel(it,x+15,256);button("Zabierz",x+15,365,255,48,g.inventory.size()<Campaign.MAX_INVENTORY,false,()->action(g.chooseLoot(id)));}button("Pomiń łup",55,470,890,60,true,false,()->action(g.chooseLoot(-1)));}
     void report(){header("Raport • "+g.quest().npc());storyPanel(g.quest().title(),g.quest().report());button(g.quest().publicChoice(),55,450,430,82,true,false,()->action(g.chooseReport(0)));button(g.quest().secretChoice(),515,450,430,82,true,false,()->action(g.chooseReport(1)));}
     void epilogue(boolean defeat){header(defeat?"Kompania upadła":"Epilog");storyPanel(defeat?"Cena ciemności":"Trzynasta godzina",defeat?"Poległych nie przywróci żadna latarnia. Jeśli w mieście pozostała wystarczająca liczba bohaterów, możesz podjąć kolejną wyprawę.":g.epilogueText());button(defeat?"Powrót do miasta":"Menu główne",55,450,890,70,!defeat||g.aliveRoster()>=3,true,()->{if(defeat)action(g.retreat());else{menu=true;suspend();invalidate();}});}
-    @Override public boolean onTouchEvent(android.view.MotionEvent e){if(e.getAction()==MotionEvent.ACTION_UP){float x=(e.getX()-ox)/scale,y=(e.getY()-oy)/scale;for(Hit h:new ArrayList<>(hits))if(h.rect().contains(x,y)){focus=-1;h.action().run();performClick();break;}}return true;}
+    @Override public boolean onTouchEvent(android.view.MotionEvent e){
+        int kind=e.getActionMasked();
+        if(kind!=MotionEvent.ACTION_UP && kind!=MotionEvent.ACTION_DOWN)return true;
+        float x=(e.getX()-ox)/scale,y=(e.getY()-oy)/scale;
+        boolean debug=(host.getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE)!=0;
+        if(debug)android.util.Log.i("DuskwardSmoke","Touch "+kind+" raw="+e.getX()+","+e.getY()+" logical="+x+","+y+" screen="+(menu?"MENU":g.mode)+" hits="+hits.size());
+        if(kind==MotionEvent.ACTION_DOWN){requestFocus();return true;}
+        if(!menu&&g!=null&&g.mode==Campaign.Mode.PARTY&&x>=30&&x<978&&y>=124&&y<460){
+            int col=(int)((x-30)/237),row=(int)((y-124)/112);
+            if(col>=0&&col<4&&row>=0&&row<3&&(x-30)%237<225&&(y-124)%112<104){
+                int id=page*12+row*4+col;if(debug)android.util.Log.i("DuskwardSmoke","Party card "+id+" before="+g.party);
+                focus=-1;action(g.toggleHero(id));performClick();return true;
+            }
+        }
+        for(Hit h:new ArrayList<>(hits))if(h.rect().contains(x,y)){
+            if(debug)android.util.Log.i("DuskwardSmoke","Matched "+h.rect());
+            focus=-1;h.action().run();performClick();break;
+        }
+        return true;
+    }
     @Override public boolean performClick(){super.performClick();return true;}
     @Override public boolean onKeyDown(int key,KeyEvent e){if(hits.isEmpty())return super.onKeyDown(key,e);switch(key){case KeyEvent.KEYCODE_DPAD_RIGHT:case KeyEvent.KEYCODE_DPAD_DOWN:focus=(focus+1)%hits.size();invalidate();return true;case KeyEvent.KEYCODE_DPAD_LEFT:case KeyEvent.KEYCODE_DPAD_UP:focus=Math.floorMod(focus-1,hits.size());invalidate();return true;case KeyEvent.KEYCODE_BUTTON_A:case KeyEvent.KEYCODE_DPAD_CENTER:case KeyEvent.KEYCODE_ENTER:if(focus>=0&&focus<hits.size())hits.get(focus).action().run();return true;case KeyEvent.KEYCODE_BUTTON_B:back();return true;default:return super.onKeyDown(key,e);}}
 }
