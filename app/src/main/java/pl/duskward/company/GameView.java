@@ -10,7 +10,7 @@ final class GameView extends View {
     private static final int BG=0xff171822,PANEL=0xff242737,LINE=0xff45455b,INK=0xffe6dfd0,MUTED=0xffa8a9b5,GOLD=0xffe5b97b,RED=0xffe17b76,GREEN=0xff8fcba5;
     final MainActivity host; final Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);
     final ArrayList<Hit> hits=new ArrayList<>();
-    Campaign g;boolean menu=true;int page=0,gearHero=0,gearSlot=0,itemPage=0,actor=-1,skill=0,target=-99,focus=-1;float scale=1,ox,oy;Canvas c;
+    Campaign g;boolean menu=true;int page=0,gearHero=0,gearSlot=0,itemPage=0,actor=-1,skill=0,target=-99,focus=-1;float scale=1,ox,oy;Canvas c;String debugGeometry="";
     final int[] questChoice={0,0,0};
     record Hit(RectF rect,Runnable action){}
     GameView(MainActivity host){super(host);this.host=host;setFocusableInTouchMode(true);setFocusable(true);setContentDescription("Duskward Company");}
@@ -33,6 +33,7 @@ final class GameView extends View {
     void header(String text){title(text,28,47,29);button("MENU",865,15,113,42,true,false,()->{menu=true;suspend();invalidate();});if(g!=null)txt("Złoto "+g.gold+"    Zapasy "+g.supplies+"    Rozdział "+(g.act+1)+"    Nadzieja "+g.hope,30,74,16,MUTED);box(25,86,950,2,LINE);}
     void backdrop(){box(0,0,1000,600,BG);for(int i=0;i<20;i++){int x=i*56-25,y=95+i%4*32;box(x,y,38,450,0xff191b28);box(x+5,y+4,2,430,0xff202231);}box(0,580,1000,20,0xff20202d);}
     @Override protected void onDraw(Canvas canvas){super.onDraw(canvas);c=canvas;scale=Math.min(getWidth()/1000f,getHeight()/600f);ox=(getWidth()-1000*scale)/2;oy=(getHeight()-600*scale)/2;c.drawColor(BG);c.save();c.translate(ox,oy);c.scale(scale,scale);hits.clear();backdrop();
+        if((host.getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE)!=0){int[] origin=new int[2];getLocationOnScreen(origin);String geometry=origin[0]+" "+origin[1]+" "+getWidth()+" "+getHeight();if(!geometry.equals(debugGeometry)){debugGeometry=geometry;android.util.Log.i("DuskwardSmoke","View geometry: "+geometry);}}
         if(menu||g==null)main();else switch(g.mode){case INTRO->intro();case HUB->hub();case PARTY->party();case GEAR->gear();case SHOP->shop();case TRAVEL->travel();case COMBAT->combat();case REWARD->reward();case REPORT->report();case EPILOGUE->epilogue(false);case DEFEAT->epilogue(true);}
         if(focus>=0&&focus<hits.size()){RectF r=hits.get(focus).rect();p.setColor(GOLD);p.setStrokeWidth(3);p.setStyle(Paint.Style.STROKE);c.drawRect(r,p);p.setStyle(Paint.Style.FILL);}c.restore();
     }
