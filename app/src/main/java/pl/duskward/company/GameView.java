@@ -1,0 +1,89 @@
+package pl.duskward.company;
+
+import android.content.Context;
+import android.graphics.*;
+import android.view.*;
+import java.util.*;
+import static pl.duskward.company.HeroCatalog.*;
+
+final class GameView extends View {
+    private static final int BG=0xff171822,PANEL=0xff242737,LINE=0xff45455b,INK=0xffe6dfd0,MUTED=0xffa8a9b5,GOLD=0xffe5b97b,RED=0xffe17b76,GREEN=0xff8fcba5;
+    final MainActivity host; final Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);
+    final ArrayList<Hit> hits=new ArrayList<>();
+    Campaign g;boolean menu=true;int page=0,gearHero=0,gearSlot=0,itemPage=0,actor=-1,skill=0,target=-99,focus=-1;float scale=1,ox,oy;Canvas c;
+    final int[] questChoice={0,0,0};
+    record Hit(RectF rect,Runnable action){}
+    GameView(MainActivity host){super(host);this.host=host;setFocusableInTouchMode(true);setFocusable(true);setContentDescription("Duskward Company");}
+    void suspend(){if(g!=null)host.store(g);}
+    void back(){if(menu){host.finish();return;}if(g.mode==Campaign.Mode.PARTY||g.mode==Campaign.Mode.SHOP||g.mode==Campaign.Mode.GEAR){g.backToHub();changed();}else{menu=true;suspend();invalidate();}}
+    void changed(){focus=-1;if(g!=null&&!host.store(g))host.notice("Nie udało się zapisać kampanii.");invalidate();}
+    void action(boolean success){if(success)changed();else host.notice("Ta akcja jest teraz niedostępna.");}
+    void box(float x,float y,float w,float h,int color){p.setColor(color);c.drawRect(x,y,x+w,y+h,p);}
+    void border(float x,float y,float w,float h,int color){box(x,y,w,h,color);box(x+2,y+2,w-4,h-4,PANEL);}
+    void txt(String v,float x,float y,float size,int color){p.setColor(color);p.setTextSize(size);p.setTypeface(Typeface.create("sans-serif",Typeface.NORMAL));c.drawText(v,x,y,p);}
+    void title(String v,float x,float y,float size){p.setColor(GOLD);p.setTextSize(size);p.setTypeface(Typeface.create("serif",Typeface.BOLD));c.drawText(v,x,y,p);}
+    void wrap(String v,float x,float y,float width,float size,int color,int lines){p.setTypeface(Typeface.create("sans-serif",Typeface.NORMAL));p.setTextSize(size);String line="";int n=0;for(String word:v.split(" ")){String next=line.isEmpty()?word:line+" "+word;if(p.measureText(next)>width&&!line.isEmpty()){txt(line,x,y,size,color);y+=size*1.35f;n++;line=word;if(n>=lines)return;}else line=next;}if(n<lines&&!line.isEmpty())txt(line,x,y,size,color);}
+    void button(String text,float x,float y,float w,float h,boolean enabled,boolean active,Runnable run){
+        border(x,y,w,h,active?GOLD:LINE);if(active)box(x+2,y+2,w-4,h-4,0xff444038);
+        p.setTextSize(15);p.setTypeface(Typeface.create("sans-serif",Typeface.NORMAL));float size=15;while(p.measureText(text)>w-16&&size>10){p.setTextSize(--size);}txt(text,x+(w-p.measureText(text))/2,y+h/2+size*.35f,size,enabled?INK:MUTED);
+        if(enabled)hits.add(new Hit(new RectF(x,y,x+w,y+h),run));
+    }
+    void hit(float x,float y,float w,float h,Runnable r){hits.add(new Hit(new RectF(x,y,x+w,y+h),r));}
+    void bar(float x,float y,float w,float h,int value,int max,int col){box(x,y,w,h,0xff10121b);box(x,y,w*Math.max(0,Math.min(1,value/(float)Math.max(1,max))),h,col);}
+    void header(String text){title(text,28,47,29);button("MENU",865,15,113,42,true,false,()->{menu=true;suspend();invalidate();});if(g!=null)txt("Złoto "+g.gold+"    Zapasy "+g.supplies+"    Rozdział "+(g.act+1)+"    Nadzieja "+g.hope,30,74,16,MUTED);box(25,86,950,2,LINE);}
+    void backdrop(){box(0,0,1000,600,BG);for(int i=0;i<20;i++){int x=i*56-25,y=95+i%4*32;box(x,y,38,450,0xff191b28);box(x+5,y+4,2,430,0xff202231);}box(0,580,1000,20,0xff20202d);}
+    @Override protected void onDraw(Canvas canvas){super.onDraw(canvas);c=canvas;scale=Math.min(getWidth()/1000f,getHeight()/600f);ox=(getWidth()-1000*scale)/2;oy=(getHeight()-600*scale)/2;c.drawColor(BG);c.save();c.translate(ox,oy);c.scale(scale,scale);hits.clear();backdrop();
+        if(menu||g==null)main();else switch(g.mode){case INTRO->intro();case HUB->hub();case PARTY->party();case GEAR->gear();case SHOP->shop();case TRAVEL->travel();case COMBAT->combat();case REWARD->reward();case REPORT->report();case EPILOGUE->epilogue(false);case DEFEAT->epilogue(true);}
+        if(focus>=0&&focus<hits.size()){RectF r=hits.get(focus).rect();p.setColor(GOLD);p.setStrokeWidth(3);p.setStyle(Paint.Style.STROKE);c.drawRect(r,p);p.setStyle(Paint.Style.FILL);}c.restore();
+    }
+    void main(){title("DUSKWARD COMPANY",54,126,56);txt("Kronika Trzynastej Godziny",58,170,24,MUTED);wrap("Trzynasty rok zmierzchu. Trzy osoby. Jedna ostatnia latarnia.",58,223,520,22,INK,3);
+        for(int i=0;i<3;i++)PixelArt.hero(c,p,ALL.get(i*4),i*4,640+i*118,300,215,false);
+        button("KONTYNUUJ",58,330,390,56,host.hasSave(),true,()->{try{g=host.load();menu=false;actor=-1;changed();}catch(Exception e){host.notice("Nie można odczytać kampanii.");}});
+        button("NOWA KAMPANIA",58,398,390,56,true,false,()->host.newCampaign(()->{g=new Campaign(System.nanoTime());menu=false;page=0;changed();}));
+        button("AKTUALIZACJE",58,466,390,48,true,false,host::checkUpdates);txt("Wersja rozwojowa • Android",58,563,15,MUTED);
+    }
+    void storyPanel(String title,String body){border(55,120,890,300,LINE);title(title,82,170,31);wrap(body,82,220,830,23,INK,6);}
+    void intro(){header("Prolog");storyPanel(Campaign.INTRO_TITLE,Campaign.INTRO_TEXT);button("Pokaż list Mirze",55,450,430,82,true,false,()->action(g.chooseIntro(0)));button("Zachowaj list dla siebie",515,450,430,82,true,false,()->action(g.chooseIntro(1)));}
+    ArrayList<Integer> available(int faction){ArrayList<Integer> ids=new ArrayList<>();for(int i=0;i<QuestCatalog.ALL.size();i++)if(QuestCatalog.ALL.get(i).faction()==faction&&g.availableQuest(i))ids.add(i);return ids;}
+    void hub(){header("Miasto ostatnich latarni");txt("Wybierz zleceniodawcę i przeczytaj jego prośbę.",30,113,18,MUTED);
+        for(int i=0;i<3;i++){final int f=i;float x=30+i*317;ArrayList<Integer> ids=available(i);border(x,135,305,330,LINE);String[] names={"Mira • Archiwistka","Veyra • Kapitan","Rovan • Kupiec"};title(names[i],x+13,170,21);txt("Reputacja "+g.reputation[i],x+13,195,15,MUTED);
+            if(ids.isEmpty()){txt("Brak nowych kontraktów.",x+13,242,15,MUTED);continue;}
+            int id=ids.get(Math.floorMod(questChoice[i],ids.size()));QuestCatalog.Quest q=QuestCatalog.ALL.get(id);wrap(q.title(),x+13,233,275,19,GOLD,2);txt((q.main()?"FABUŁA  ":"POBOCZNE  ")+" • Trudność "+q.difficulty()+" / 3",x+13,281,13,MUTED);wrap(g.briefing(id),x+13,310,279,15,INK,5);txt("Nagroda "+q.coins()+" złota",x+13,407,15,GREEN);
+            button("Wybierz wyprawę",x+13,417,220,40,true,false,()->{page=0;action(g.selectQuest(id));});button("›",x+240,417,51,40,ids.size()>1,false,()->{questChoice[f]++;invalidate();});}
+        button("Ekwipunek i leczenie",30,492,460,58,true,false,()->{g.openGear();gearHero=0;itemPage=0;changed();});button("Sklep i zapasy",508,492,462,58,true,false,()->{g.openShop();changed();});
+    }
+    void party(){header("Drużyna • "+g.quest().title());txt("Wybierz 3 osoby. Pierwsza zajmuje przednią pozycję.",30,111,17,MUTED);
+        for(int j=0;j<12;j++){int id=page*12+j;Campaign.Hero h=g.roster.get(id);Def d=h.def();float x=30+(j%4)*237,y=124+(j/4)*112;int selected=g.party.indexOf(id);boolean unlocked=g.unlocked(id)&&h.alive();border(x,y,225,104,selected>=0?GOLD:LINE);PixelArt.hero(c,p,d,id,x+40,y+54,80,!unlocked);txt(d.name()+(selected>=0?"  #"+(selected+1):""),x+76,y+23,17,unlocked?INK:MUTED);txt(d.roleName(),x+76,y+43,12,MUTED);txt(unlocked?"HP "+h.hp+"/"+h.maxHp()+" • lvl "+h.level:h.alive()?"Zablokowany":"Poległ",x+76,y+62,12,unlocked?GREEN:RED);wrap(d.trait().title,x+76,y+81,145,12,GOLD,1);if(unlocked)hit(x,y,225,104,()->action(g.toggleHero(id)));}
+        String names="";for(int id:g.party)names+=(names.isEmpty()?"":"  →  ")+g.roster.get(id).def().name();txt("Drużyna "+g.party.size()+"/3: "+names,30,479,17,INK);
+        button("Wróć",30,505,130,54,true,false,()->{g.backToHub();changed();});button("Pula "+(page+1)+"/2",172,505,174,54,true,false,()->{page=1-page;invalidate();});button("Rozpocznij • 1 zapas",700,505,270,54,g.party.size()==3&&g.supplies>0,true,()->action(g.embark()));
+        button("Biografie / pasywne",358,505,320,54,true,false,()->{StringBuilder b=new StringBuilder();for(int i=page*12;i<page*12+12;i++){Def d=ALL.get(i);b.append(d.name()).append(" — ").append(d.past()).append("\n").append(d.trait().title).append(": ").append(d.trait().description).append("\n").append(g.unlockRequirement(i)).append("\n\n");}new android.app.AlertDialog.Builder(host).setTitle("Kronika bohaterów").setMessage(b.toString()).setPositiveButton("Zamknij",null).show();});
+    }
+    void nextHero(int step){for(int i=0;i<Campaign.ROSTER;i++){gearHero=Math.floorMod(gearHero+step,Campaign.ROSTER);if(g.unlocked(gearHero)&&g.roster.get(gearHero).alive())break;}invalidate();}
+    void gear(){header("Ekwipunek • kuźnia");Campaign.Hero h=g.roster.get(gearHero);Def d=h.def();button("‹",30,108,48,40,true,false,()->nextHero(-1));button("›",410,108,48,40,true,false,()->nextHero(1));title(d.name()+" • "+d.roleName(),88,137,19);txt("HP "+h.hp+"/"+h.maxHp()+"  DMG "+h.power()+"  PANC "+h.armor()+"  STRES "+h.stress,30,173,16,INK);
+        for(int i=0;i<5;i++){int slot=i;float y=190+i*54;Gear.Item item=h.equipment[i];border(30,y,428,49,gearSlot==i?GOLD:LINE);txt(Gear.Slot.values()[i].label,40,y+17,12,MUTED);txt(item==null?"(puste)":item.title(),40,y+37,16,item==null?MUTED:item.rarity().color);if(item!=null)txt("+"+item.attack()+" DMG",340,y+32,13,GREEN);hit(30,y,428,49,()->{gearSlot=slot;invalidate();});}
+        Gear.Item current=h.equipment[gearSlot];button("Ulepsz"+(current==null?"":" • "+current.upgradeCost()+" zł"),30,469,220,42,current!=null&&current.rank()<3&&g.gold>=current.upgradeCost(),false,()->action(g.upgrade(gearHero,gearSlot)));button("Odpoczynek • 8 zł",260,469,198,42,h.alive()&&g.gold>=8,false,()->action(g.rest(gearHero)));button("Wróć",30,524,428,42,true,false,()->{g.backToHub();changed();});
+        title("Magazyn ("+g.inventory.size()+")",480,137,22);int maxPage=Math.max(0,(g.inventory.size()-1)/5);itemPage=Math.min(itemPage,maxPage);for(int i=0;i<5;i++){int index=itemPage*5+i;if(index>=g.inventory.size())break;Gear.Item item=g.inventory.get(index);float y=155+i*70;border(480,y,490,65,LINE);txt(item.title(),490,y+19,16,item.rarity().color);txt(item.stats(),490,y+40,12,INK);int slot=item.slot()==Gear.Slot.CHARM&&(gearSlot==3||gearSlot==4)?gearSlot:item.slot().ordinal();button("Załóż",775,y+6,91,49,true,false,()->action(g.equip(gearHero,index,slot)));button("Sprzedaj",872,y+6,91,49,true,false,()->action(g.sell(index)));}
+        button("‹",480,524,92,42,itemPage>0,false,()->{itemPage--;invalidate();});txt("Strona "+(itemPage+1)+"/"+(maxPage+1),595,550,15,MUTED);button("›",878,524,92,42,itemPage<maxPage,false,()->{itemPage++;invalidate();});
+    }
+    void shop(){header("Targ Rovana");txt("Kup wyposażenie przed następną wyprawą.",30,115,18,MUTED);
+        for(int i=0;i<6;i++){int id=i;Gear.Item item=g.shop.get(i);float x=30+(i%3)*317,y=135+i/3*167;border(x,y,305,153,LINE);if(item==null){txt("SPRZEDANE",x+20,y+48,18,MUTED);continue;}itemPanel(item,x+15,y+25);button("Kup • "+item.price()+" zł",x+15,y+96,275,44,g.gold>=item.price(),false,()->action(g.buy(id)));}
+        button("Kup zapas • 5 zł",30,489,460,60,g.gold>=5&&g.supplies<15,false,()->action(g.buySupply()));button("Wróć do miasta",508,489,460,60,true,false,()->{g.backToHub();changed();});
+    }
+    void itemPanel(Gear.Item item,float x,float y){wrap(item.title(),x,y,270,19,item.rarity().color,2);txt(item.rarity().label+" • "+item.slot().label,x,y+44,14,MUTED);txt(item.stats(),x,y+65,13,INK);}
+    void travel(){header(g.quest().location());storyPanel(g.stage==0?"Na szlaku":"Przed ostatnią bramą",g.travelText());txt(g.partyReaction(0),82,365,17,GOLD);button(g.travelChoice(0),55,450,430,82,g.canChooseTravel(0),false,()->{actor=-1;action(g.chooseTravel(0));});button(g.travelChoice(1),515,450,430,82,true,false,()->{actor=-1;action(g.chooseTravel(1));});}
+    void selectActor(int a){actor=a;if(!g.canAct(a,skill))skill=g.canAct(a,0)?0:1;target=-99;autoTarget();invalidate();}
+    void autoTarget(){if(actor<0)return;Skill s=g.roster.get(g.party.get(actor)).def().skill(skill);if(s.target()==Target.SELF)target=actor;else if(s.target()==Target.ALL_ALLIES||s.target()==Target.ALL_ENEMIES)target=-1;else if(!g.validTarget(actor,skill,target)){target=-99;}}
+    void combat(){header(g.quest().location()+" • starcie "+(g.stage+1)+"/2");txt(g.intent(),30,113,16,RED);if(actor<0||(!g.canAct(actor,0)&&!g.canAct(actor,1))){actor=-1;for(int a:g.possibleActors()){actor=a;skill=g.canAct(a,0)?0:1;break;}target=-99;}autoTarget();
+        for(int i=0;i<g.party.size();i++){int idx=i;Campaign.Hero h=g.roster.get(g.party.get(i));float x=30+i*156;boolean heal=actor>=0&&g.roster.get(g.party.get(actor)).def().skill(skill).target()==Target.ALLY;boolean active=actor==i;boolean selected=heal&&target==i;border(x,133,145,252,active||selected?GOLD:LINE);PixelArt.hero(c,p,h.def(),h.id,x+73,222,140,!h.alive());txt(h.def().name(),x+9,294,17,INK);bar(x+9,309,127,10,h.hp,h.maxHp(),GREEN);txt("HP "+h.hp+"/"+h.maxHp(),x+9,334,13,MUTED);bar(x+9,342,127,7,h.stress,100,RED);txt("Stres "+h.stress,x+9,367,12,MUTED);if(!h.conditions().isEmpty())txt(h.conditions(),x+9,380,10,RED);if(h.alive()){txt("WYBIERZ",x+8,151,10,MUTED);if(g.canAct(idx,0)||g.canAct(idx,1))hit(x,133,145,29,()->selectActor(idx));hit(x,162,145,223,()->{if(heal&&g.validTarget(actor,skill,idx)){target=idx;invalidate();}else if(g.canAct(idx,0)||g.canAct(idx,1))selectActor(idx);else host.notice("Inny bohater musi wykonać turę.");});}}
+        for(int i=0;i<g.enemies.size();i++){int idx=i;Campaign.Enemy e=g.enemies.get(i);float x=510+i*156;border(x,133,145,252,target==i&&actor>=0&&g.roster.get(g.party.get(actor)).def().skill(skill).target()==Target.ENEMY?GOLD:LINE);if(e.alive())PixelArt.enemy(c,p,e.type,x+72,220,e.boss?156:120,e.boss);wrap(e.name,x+9,287,125,14,INK,2);bar(x+9,321,127,12,e.hp,e.maxHp,RED);txt(e.hp+"/"+e.maxHp+" HP",x+9,352,13,MUTED);txt(e.conditions(),x+9,372,11,GOLD);if(e.alive())hit(x,133,145,252,()->{if(actor>=0&&g.validTarget(actor,skill,idx)&&g.roster.get(g.party.get(actor)).def().skill(skill).target()==Target.ENEMY){target=idx;invalidate();}});}
+        if(actor>=0){Campaign.Hero h=g.roster.get(g.party.get(actor));for(int i=0;i<2;i++){int s=i;float x=30+i*245;Skill sk=h.def().skill(i);button(sk.name()+(h.cooldown[i]>0?" • CD "+h.cooldown[i]:""),x,401,235,42,g.canAct(actor,i),skill==i,()->{skill=s;target=-99;autoTarget();invalidate();});wrap(sk.description(),x+5,463,225,12,MUTED,2);}
+            button("Wykonaj akcję",510,401,300,53,g.validTarget(actor,skill,target),true,()->{boolean b=g.act(actor,skill,target);actor=-1;target=-99;action(b);});button("Odwrót",825,401,145,53,true,false,()->host.confirmRetreat(()->action(g.retreat())));txt(target==-99?"Wybierz cel; górny pasek karty zmienia bohatera.":"Cel wybrany • potwierdź akcję.",510,476,13,MUTED);}
+        int first=Math.max(0,g.log.size()-3);for(int i=first;i<g.log.size();i++)txt(g.log.get(i),30,512+(i-first)*20,14,i==g.log.size()-1?INK:MUTED);
+    }
+    void reward(){header("Zwycięstwo");txt("Wybierz jeden przedmiot dla kompanii.",55,126,22,INK);for(int i=0;i<g.loot.size();i++){int id=i;float x=55+i*300;border(x,158,285,270,LINE);Gear.Item it=g.loot.get(i);title(it.rarity().label,x+15,202,23);itemPanel(it,x+15,256);button("Zabierz",x+15,365,255,48,g.inventory.size()<Campaign.MAX_INVENTORY,false,()->action(g.chooseLoot(id)));}button("Pomiń łup",55,470,890,60,true,false,()->action(g.chooseLoot(-1)));}
+    void report(){header("Raport • "+g.quest().npc());storyPanel(g.quest().title(),g.quest().report());button(g.quest().publicChoice(),55,450,430,82,true,false,()->action(g.chooseReport(0)));button(g.quest().secretChoice(),515,450,430,82,true,false,()->action(g.chooseReport(1)));}
+    void epilogue(boolean defeat){header(defeat?"Kompania upadła":"Epilog");storyPanel(defeat?"Cena ciemności":"Trzynasta godzina",defeat?"Poległych nie przywróci żadna latarnia. Jeśli w mieście pozostała wystarczająca liczba bohaterów, możesz podjąć kolejną wyprawę.":g.epilogueText());button(defeat?"Powrót do miasta":"Menu główne",55,450,890,70,!defeat||g.aliveRoster()>=3,true,()->{if(defeat)action(g.retreat());else{menu=true;suspend();invalidate();}});}
+    @Override public boolean onTouchEvent(android.view.MotionEvent e){if(e.getAction()==MotionEvent.ACTION_UP){float x=(e.getX()-ox)/scale,y=(e.getY()-oy)/scale;for(Hit h:new ArrayList<>(hits))if(h.rect().contains(x,y)){focus=-1;h.action().run();performClick();break;}}return true;}
+    @Override public boolean performClick(){super.performClick();return true;}
+    @Override public boolean onKeyDown(int key,KeyEvent e){if(hits.isEmpty())return super.onKeyDown(key,e);switch(key){case KeyEvent.KEYCODE_DPAD_RIGHT:case KeyEvent.KEYCODE_DPAD_DOWN:focus=(focus+1)%hits.size();invalidate();return true;case KeyEvent.KEYCODE_DPAD_LEFT:case KeyEvent.KEYCODE_DPAD_UP:focus=Math.floorMod(focus-1,hits.size());invalidate();return true;case KeyEvent.KEYCODE_BUTTON_A:case KeyEvent.KEYCODE_DPAD_CENTER:case KeyEvent.KEYCODE_ENTER:if(focus>=0&&focus<hits.size())hits.get(focus).action().run();return true;case KeyEvent.KEYCODE_BUTTON_B:back();return true;default:return super.onKeyDown(key,e);}}
+}

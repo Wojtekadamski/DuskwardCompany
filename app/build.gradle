@@ -1,0 +1,29 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'pl.duskward.company'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'pl.duskward.company'
+        minSdk 26
+        targetSdk 35
+        versionCode 1
+        versionName '0.1.0-alpha'
+    }
+    signingConfigs {
+        if (System.getenv('DUSKWARD_KEYSTORE_PATH') && System.getenv('DUSKWARD_RELEASE_PASSWORD')) {
+            release {
+                storeFile file(System.getenv('DUSKWARD_KEYSTORE_PATH'))
+                storeType 'PKCS12'
+                storePassword System.getenv('DUSKWARD_RELEASE_PASSWORD')
+                keyAlias 'duskward-release'
+                keyPassword System.getenv('DUSKWARD_RELEASE_PASSWORD')
+            }
+        }
+    }
+    buildTypes {
+        debug { applicationIdSuffix '.debug'; versionNameSuffix '-debug'; resValue 'string','launcher_name','Duskward Dev' }
+        release { minifyEnabled false; resValue 'string','launcher_name','Duskward Company'; if (signingConfigs.findByName('release') != null) signingConfig signingConfigs.release }
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
+dependencies { implementation project(':core') }
