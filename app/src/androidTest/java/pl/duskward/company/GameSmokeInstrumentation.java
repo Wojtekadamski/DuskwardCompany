@@ -67,11 +67,22 @@ public final class GameSmokeInstrumentation extends Instrumentation {
         finally{bitmap[0].recycle();}
     }
 
+    private void assertArt(){
+        int[] ids={R.drawable.city_night,R.drawable.battle_bell,R.drawable.hero_atlas,R.drawable.enemy_atlas};
+        int[] widths={1200,1200,1152,768},heights={720,720,768,512};
+        for(int i=0;i<ids.length;i++){
+            Bitmap b=android.graphics.BitmapFactory.decodeResource(getTargetContext().getResources(),ids[i]);
+            if(b==null||b.getWidth()!=widths[i]||b.getHeight()!=heights[i])throw new AssertionError("Invalid graphical asset "+i);
+            if(i>=2&&!b.hasAlpha())throw new AssertionError("Sprite atlas lacks alpha");
+            b.recycle();
+        }
+    }
+
     @Override public void onStart() {
         Bundle report=new Bundle();
         try {
             // CI only: app data is cleared by the smoke script before instrumentation.
-            startGame();
+            assertArt();startGame();
             screenshot("01-menu");tap(250,420);checkpoint(Campaign.Mode.INTRO,0);
             tap(250,490);checkpoint(Campaign.Mode.HUB,0);screenshot("02-town");
             tap(815,520);checkpoint(Campaign.Mode.CHRONICLE,0);screenshot("02a-chronicle");
@@ -83,7 +94,7 @@ public final class GameSmokeInstrumentation extends Instrumentation {
             tap(610,285);checkpoint(Campaign.Mode.PARTY,0,0,1,6);
             screenshot("03-party");tap(835,530);checkpoint(Campaign.Mode.TRAVEL,0,0,1,6);
             screenshot("04-travel");tap(250,490);checkpoint(Campaign.Mode.COMBAT,0,0,1,6);
-            screenshot("05-combat");tap(580,220);tap(655,426);checkpoint(Campaign.Mode.COMBAT,1,0,1,6);
+            screenshot("05-combat");tap(580,220);tap(655,426);checkpoint(Campaign.Mode.COMBAT,1,0,1,6);if(view.effectStart<=0||view.effectText.isEmpty())throw new AssertionError("Missing hit feedback");
             runOnMainSync(() -> activity.finish());waitForIdleSync();
             startGame();tap(250,355);checkpoint(Campaign.Mode.COMBAT,1,0,1,6);screenshot("06-resume");
             // Separate fixture: a survivor of the first contract now has a personal choice.
@@ -103,4 +114,5 @@ public final class GameSmokeInstrumentation extends Instrumentation {
         }
     }
 }
+
 
