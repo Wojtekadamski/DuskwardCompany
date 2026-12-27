@@ -39,7 +39,7 @@ public final class Campaign {
     public int gold=80,supplies=5,hope,mercy,debt,act,completedContracts,completedMask,resultMask,questId=-1,stage,branch,lastHero=-1,enemyCursor,turn,nextItem=1,ending;
     public long rngState;
     public Campaign(long seed){rngState=seed==0?0x9e3779b97f4a7c15L:seed;for(int i=0;i<ROSTER;i++)roster.add(new Hero(i));initializeShop();inventory.add(generateGear(0));inventory.add(generateGear(0));}
-    int rand(int bound){long x=rngState;x^=x<<13;x^=x>>>7;x^=x<<17;rngState=x;return (int)Math.floorMod(x,bound);}
+    int rand(int bound){long x=rngState;x^=x<<13;x^=x>>>7;x^=x<<17;rngState=x;int remainder=(int)(x%bound);return remainder<0?remainder+bound:remainder;}
     static int clamp(int value,int lo,int hi){return Math.max(lo,Math.min(hi,value));}
     void say(String text){log.add(text);if(log.size()>9)log.remove(0);}
     public int aliveParty(){int n=0;for(int id:party)if(roster.get(id).alive())n++;return n;}

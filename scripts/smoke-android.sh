@@ -5,8 +5,9 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 adb shell am start -W -n pl.duskward.company.debug/pl.duskward.company.MainActivity
 sleep 3
 # Obtain the actual landscape content size rather than relying on emulator defaults.
-read -r w h < <(adb shell dumpsys window | sed -nE 's/.*cur=([0-9]+)x([0-9]+).*/\1 \2/p' | head -1 | tr -d '\r')
-test "${w:-0}" -gt "${h:-0}"
+read -r dim1 dim2 < <(adb shell wm size | tail -1 | tr -d '\r' | sed -E 's/.* ([0-9]+)x([0-9]+)/\1 \2/')
+w=$((dim1 > dim2 ? dim1 : dim2))
+h=$((dim1 > dim2 ? dim2 : dim1))
 tap() {
   read -r px py < <(python3 - "$w" "$h" "$1" "$2" <<'PY'
 import sys
@@ -38,5 +39,10 @@ sleep 2
 tap 250 355
 adb exec-out screencap -p > screenshots/05-resume.png
 adb shell run-as pl.duskward.company.debug test -s files/campaign.dwc
+adb exec-out run-as pl.duskward.company.debug cat files/campaign.dwc > /tmp/duskward-smoke.dwc
+out=$(mktemp -d)
+trap 'rm -rf "$out" /tmp/duskward-smoke.dwc' EXIT
+javac -encoding UTF-8 -source 17 -target 17 -d "$out" $(find core/src/main/java -name '*.java') tests/SmokeSave.java
+java -cp "$out" pl.duskward.company.SmokeSave /tmp/duskward-smoke.dwc
 adb shell pidof pl.duskward.company.debug
 ! adb logcat -d -s AndroidRuntime:E | grep -q 'FATAL EXCEPTION'

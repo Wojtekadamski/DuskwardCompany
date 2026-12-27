@@ -1,13 +1,13 @@
 package pl.duskward.company;
 
-import java.util.List;
+import java.util.*;
 
 public final class QuestCatalog {
     private QuestCatalog(){}
     public record Quest(String npc,int faction,String title,String location,int difficulty,int coins,int requiredAct,boolean main,
         String briefing,String eventA,String goodA,String hardA,String eventB,String goodB,String hardB,
         String boss,String report,String publicChoice,String secretChoice){}
-    public static final List<Quest> ALL=List.of(
+    public static final List<Quest> ALL=Collections.unmodifiableList(Arrays.asList(
         new Quest("Mira • Archiwistka",0,"List z martwego miasta","Most Tłuczonego Szkła",1,35,0,true,
             "W liście z nieistniejącego miasta znalazłam podpis dawnego kapitana. Idźcie przez most. Jeśli naprawdę pamięta swoje imię, dzwon nas oszukuje.",
             "Pod kratą mostu siedzi dziecko z mapą wyrysowaną na dłoniach. Mgła zbliża się od wody. Nie może przejść samo.",
@@ -64,5 +64,5 @@ public final class QuestCatalog {
             "Wysłuchaj głosu (1 zapas)","Idź dalej",
             "Dzwon Trzynastej Godziny","Mechanizm milknie. Macie jedną szansę: oddajcie miastom światło kosztem wymazanej pamięci albo przerwijcie łańcuch i przyjmijcie niepewny świt.",
             "Przywróć pamięć i ryzykuj świt","Zachowaj latarnie")
-    );
+    ));
 }

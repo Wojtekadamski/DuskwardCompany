@@ -44,7 +44,7 @@ public final class HeroCatalog {
     private static Skill hit(String n,int p){return new Skill(n,Effect.HIT,Target.ENEMY,p,0,0);}
     private static Skill skill(String n,Effect e,Target t,int p,int d,int cd){return new Skill(n,e,t,p,d,cd);}
     private static final Target E=Target.ENEMY,AE=Target.ALL_ENEMIES,A=Target.ALLY,AA=Target.ALL_ALLIES,S=Target.SELF;
-    public static final List<Def> ALL=List.of(
+    public static final List<Def> ALL=Collections.unmodifiableList(Arrays.asList(
         new Def("Seren","Strażniczka",Role.FRONT,46,8,4,0,Trait.STEADFAST,hit("Cios tarczą",5),skill("Mur kompanii",Effect.GUARD,AA,5,0,3),"Przysięgła wrócić po brata z mostu, zanim dzwon zabierze jego imię.",0,-1,0xff8d9da9),
         new Def("Rusk","Berserker",Role.DAMAGE,36,13,1,0,Trait.FURY,hit("Topór burzy",8),skill("Gniew na głębię",Effect.HIT,AE,4,0,3),"Stracił swoją osadę, ale pamięta głos osoby, którą zostawił.",0,-1,0xffce675e),
         new Def("Ilya","Szermierka",Role.DAMAGE,33,12,2,2,Trait.DODGE,hit("Pchnięcie",7),skill("Pancerz riposty",Effect.GUARD,S,12,0,2),"Była mistrzynią dworu, którego nazwy nikt już nie pamięta.",0,-1,0xffd5b9a2),
@@ -69,5 +69,5 @@ public final class HeroCatalog {
         new Def("Maela","Przysięgła",Role.SUPPORT,37,8,3,4,Trait.OATHBOUND,hit("Znak obietnicy",5),skill("Przyrzeczenie",Effect.HEAL,AA,9,0,3),"Odmówiła wykonania wyroku, gdy skazany błagał o pamięć.",5,1,0xffe8bc9c),
         new Def("Nox","Nekromanta",Role.CONTROL,25,13,0,5,Trait.SHADE,skill("Szept zmarłych",Effect.DRAIN,E,6,0,0),skill("Noc bez imion",Effect.STUN,AE,3,1,3),"Nie wskrzesza ciał; próbuje zwrócić ich wspomnienia.",6,0,0xff6f7a9c),
         new Def("Liora","Strażniczka świtu",Role.SUPPORT,36,7,2,7,Trait.LASTLIGHT,skill("Ciepła iskra",Effect.HEAL,A,13,0,0),skill("Ostatni płomień",Effect.RALLY,AA,18,0,3),"Zna imię ostatniego dziecka urodzonego przed wiecznym zmierzchem.",6,2,0xffffbf8b)
-    );
+    ));
 }

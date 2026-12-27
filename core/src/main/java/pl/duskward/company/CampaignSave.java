@@ -53,7 +53,7 @@ public final class CampaignSave {
             }
             g.party.clear();int count=range(in.readUnsignedByte(),0,3);for(int i=0;i<count;i++){int id=range(in.readUnsignedByte(),0,Campaign.ROSTER-1);if(g.party.contains(id)||!g.unlocked(id))throw new IOException("Party");g.party.add(id);}
             g.enemies.clear();count=range(in.readUnsignedByte(),0,4);for(int i=0;i<count;i++){
-                String name=in.readUTF();if(name.isBlank()||name.length()>80)throw new IOException("Enemy name");
+                String name=in.readUTF();if(name.trim().isEmpty()||name.length()>80)throw new IOException("Enemy name");
                 int maxHp=range(in.readInt(),1,1000),hp=range(in.readInt(),0,maxHp),power=range(in.readInt(),1,100),armor=range(in.readInt(),0,50),type=range(in.readInt(),0,4);
                 int bleed=range(in.readInt(),0,10),poison=range(in.readInt(),0,10),stun=range(in.readInt(),0,10),mark=range(in.readInt(),0,10),actions=positive(in.readInt());boolean boss=in.readBoolean();
                 Campaign.Enemy e=new Campaign.Enemy(name,maxHp,power,armor,type,boss);e.hp=hp;e.bleed=bleed;e.poison=poison;e.stun=stun;e.mark=mark;e.actions=actions;g.enemies.add(e);
@@ -70,7 +70,7 @@ public final class CampaignSave {
     }
     private static Gear.Item readItem(DataInputStream in,Set<Integer> ids,int next)throws IOException{
         if(!in.readBoolean())return null;int id=range(in.readInt(),1,next-1);if(!ids.add(id))throw new IOException("Duplicate item");
-        String name=in.readUTF();if(name.isBlank()||name.length()>80)throw new IOException("Item name");Gear.Slot slot=readEnum(in,Gear.Slot.values());Gear.Rarity rarity=readEnum(in,Gear.Rarity.values());
+        String name=in.readUTF();if(name.trim().isEmpty()||name.length()>80)throw new IOException("Item name");Gear.Slot slot=readEnum(in,Gear.Slot.values());Gear.Rarity rarity=readEnum(in,Gear.Rarity.values());
         return new Gear.Item(id,name,slot,rarity,range(in.readInt(),0,30),range(in.readInt(),0,20),range(in.readInt(),0,40),range(in.readInt(),0,20),range(in.readInt(),0,3));
     }
     private static void readList(DataInputStream in,List<Gear.Item> list,int max,boolean nulls,Set<Integer> ids,int next)throws IOException{
