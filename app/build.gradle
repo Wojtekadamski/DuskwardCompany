@@ -6,6 +6,7 @@ android {
         applicationId 'pl.duskward.company'
         minSdk 26
         targetSdk 35
+        testInstrumentationRunner 'pl.duskward.company.GameSmokeInstrumentation'
         versionCode 1
         versionName '0.1.0-alpha'
     }
