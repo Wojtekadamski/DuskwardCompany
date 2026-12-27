@@ -12,7 +12,7 @@ public final class CampaignSave {
     public static byte[] encode(Campaign g)throws IOException{
         ByteArrayOutputStream data=new ByteArrayOutputStream();
         try(DataOutputStream out=new DataOutputStream(data)){
-            out.writeInt(MAGIC);out.writeInt(1);out.writeLong(g.rngState);out.writeByte(g.mode.ordinal());
+            out.writeInt(MAGIC);out.writeInt(2);out.writeLong(g.rngState);out.writeByte(g.mode.ordinal());
             for(int n:new int[]{g.gold,g.supplies,g.hope,g.mercy,g.debt,g.act,g.completedContracts,g.completedMask,g.resultMask,g.questId,g.stage,g.branch,g.lastHero,g.enemyCursor,g.turn,g.nextItem,g.ending})out.writeInt(n);
             for(int n:g.reputation)out.writeInt(n);
             out.writeByte(g.roster.size());for(Campaign.Hero h:g.roster){
@@ -25,6 +25,7 @@ public final class CampaignSave {
             }
             writeList(out,g.inventory);writeList(out,g.shop);writeList(out,g.loot);
             out.writeByte(g.log.size());for(String line:g.log)out.writeUTF(line);
+            out.writeByte(g.introDecision);for(Campaign.Hero h:g.roster){out.writeInt(h.expeditions);out.writeByte(h.personalChoice);}
         }
         byte[] raw=data.toByteArray();CRC32 crc=new CRC32();crc.update(raw);data.reset();data.write(raw);new DataOutputStream(data).writeLong(crc.getValue());
         if(data.size()>MAX_BYTES)throw new IOException("Campaign too large");return data.toByteArray();
@@ -37,12 +38,12 @@ public final class CampaignSave {
         if(saved==null||saved.length<100||saved.length>MAX_BYTES)throw new IOException("Size");
         int payload=saved.length-8;CRC32 crc=new CRC32();crc.update(saved,0,payload);if(new DataInputStream(new ByteArrayInputStream(saved,payload,8)).readLong()!=crc.getValue())throw new IOException("Checksum");
         try(DataInputStream in=new DataInputStream(new ByteArrayInputStream(saved,0,payload))){
-            if(in.readInt()!=MAGIC||in.readInt()!=1)throw new IOException("Version");
-            long rng=in.readLong();if(rng==0)throw new IOException("RNG");Campaign g=new Campaign(rng);g.rngState=rng;g.mode=readEnum(in,Campaign.Mode.values());
-            g.gold=range(in.readInt(),0,1_000_000_000);g.supplies=range(in.readInt(),0,15);g.hope=positive(in.readInt());g.mercy=positive(in.readInt());g.debt=positive(in.readInt());g.act=range(in.readInt(),0,3);g.completedContracts=positive(in.readInt());
-            g.completedMask=range(in.readInt(),0,(1<<QuestCatalog.ALL.size())-1);g.resultMask=range(in.readInt(),0,(1<<QuestCatalog.ALL.size())-1);
+            if(in.readInt()!=MAGIC)throw new IOException("Magic");int version=in.readInt();if(version!=1&&version!=2)throw new IOException("Version");
+            long rng=in.readLong();if(rng==0)throw new IOException("RNG");Campaign g=new Campaign(rng);g.rngState=rng;g.mode=readEnum(in,Campaign.Mode.values());if(version==1&&g.mode==Campaign.Mode.CHRONICLE)throw new IOException("Legacy mode");
+            g.gold=range(in.readInt(),0,1_000_000_000);g.supplies=range(in.readInt(),0,15);g.hope=positive(in.readInt());g.mercy=positive(in.readInt());g.debt=positive(in.readInt());g.act=range(in.readInt(),0,version==1?3:4);g.completedContracts=positive(in.readInt());
+            int questCount=version==1?7:QuestCatalog.ALL.size();g.completedMask=range(in.readInt(),0,(1<<questCount)-1);g.resultMask=range(in.readInt(),0,(1<<questCount)-1);
             if((g.resultMask&~g.completedMask)!=0)throw new IOException("Story results");
-            g.questId=range(in.readInt(),-1,QuestCatalog.ALL.size()-1);g.stage=range(in.readInt(),0,1);g.branch=range(in.readInt(),0,3);g.lastHero=range(in.readInt(),-1,2);g.enemyCursor=range(in.readInt(),0,3);g.turn=positive(in.readInt());g.nextItem=range(in.readInt(),1,Integer.MAX_VALUE);g.ending=range(in.readInt(),0,2);
+            g.questId=range(in.readInt(),-1,questCount-1);g.stage=range(in.readInt(),0,1);g.branch=range(in.readInt(),0,3);g.lastHero=range(in.readInt(),-1,2);g.enemyCursor=range(in.readInt(),0,3);g.turn=positive(in.readInt());g.nextItem=range(in.readInt(),1,Integer.MAX_VALUE);g.ending=range(in.readInt(),0,2);
             for(int i=0;i<g.reputation.length;i++)g.reputation[i]=positive(in.readInt());
             if(in.readUnsignedByte()!=Campaign.ROSTER)throw new IOException("Roster size");
             Set<Integer> ids=new HashSet<>();
@@ -60,6 +61,7 @@ public final class CampaignSave {
             }
             readList(in,g.inventory,Campaign.MAX_INVENTORY,false,ids,g.nextItem);readList(in,g.shop,6,true,ids,g.nextItem);readList(in,g.loot,3,false,ids,g.nextItem);
             g.log.clear();count=range(in.readUnsignedByte(),0,9);for(int i=0;i<count;i++){String message=in.readUTF();if(message.length()>240)throw new IOException("Log");g.log.add(message);}
+            if(version==2){g.introDecision=range(in.readUnsignedByte(),0,2);for(Campaign.Hero h:g.roster){h.expeditions=positive(in.readInt());h.personalChoice=range(in.readUnsignedByte(),0,2);}}
             boolean onQuest=EnumSet.of(Campaign.Mode.PARTY,Campaign.Mode.TRAVEL,Campaign.Mode.COMBAT,Campaign.Mode.REWARD,Campaign.Mode.REPORT,Campaign.Mode.EPILOGUE,Campaign.Mode.DEFEAT).contains(g.mode);
             if(onQuest&&g.questId<0||!onQuest&&g.questId!=-1)throw new IOException("Quest state");
             if(onQuest&&g.mode!=Campaign.Mode.PARTY&&g.party.size()!=3)throw new IOException("Party size");
@@ -80,3 +82,4 @@ public final class CampaignSave {
     private static int positive(int n)throws IOException{return range(n,0,Integer.MAX_VALUE);}
     private static int range(int n,int min,int max)throws IOException{if(n<min||n>max)throw new IOException("Range");return n;}
 }
+

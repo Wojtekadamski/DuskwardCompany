@@ -21,3 +21,14 @@ Mechanika narracji: kontrolowane, trwałe flagi (pamięć, litość, dług i rep
 
 ## Pierwszy grywalny wycinek
 Prolog, miejski wybór kontraktu od jednego z 3 NPC, wybór 3 bohaterów z 12 początkowych, dwa zdarzenia w drodze i dwa starcia na wyprawę, nagrody oraz raport z decyzją. Kolejne postacie i rozdziały otwierają się w miarę postępu. To start kampanii, nie zakończona gra.
+
+
+## 0.2 — Kronika kompanii
+
+Wprowadzono czwarty rozdział kampanii poprzez osobną wyprawę „Szlak zapomnianych” poprzedzającą wieżę. Katalog obejmuje cztery kontrakty główne, siedem jednorazowych historii pobocznych (w tym dalsze losy uchodźców i rodzin, które odzyskały imiona) oraz dwa powtarzalne kontrakty potrzebne do odbudowy drużyny.
+
+- Pomoc osadzie na nabrzeżu osłabia zasadzkę w Mieście bez imion.
+- Sojusz ocalałych zmniejsza HP finałowego bossa; tajna droga obniża jego pancerz. Dodatkowe sojusze straży i kupców wzmacniają efekty, a ich los jest odzwierciedlony w epilogu.
+- W Kronice dostępny jest zapis wyborów fabularnych z zakończonych wypraw. Wyprawy jednorazowe nie mogą być powtarzane bez końca.
+- Każdy z 24 bohaterów ma osobistą scenę po pierwszej ukończonej wyprawie lub awansie. Gracz wybiera wsparcie (koszt 6 zł, spadek stresu, trwała odporność na stres) lub pragmatyzm (6 zł zysku, wzrost stresu i trwałe +1 DMG). Tekst wyboru i reakcji są indywidualne.
+- Zapisy 0.1 pozostają czytelne, także w trakcie starcia i po dawnym epilogu. Nowa kampania przechodzi cztery rozdziały; istniejące zakończenie pozostaje zakończone.

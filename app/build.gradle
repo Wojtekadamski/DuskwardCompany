@@ -7,8 +7,8 @@ android {
         minSdk 26
         targetSdk 35
         testInstrumentationRunner 'pl.duskward.company.GameSmokeInstrumentation'
-        versionCode 1
-        versionName '0.1.0-alpha'
+        versionCode 2
+        versionName '0.2.0-alpha'
     }
     signingConfigs {
         if (System.getenv('DUSKWARD_KEYSTORE_PATH') && System.getenv('DUSKWARD_RELEASE_PASSWORD')) {
@@ -28,3 +28,4 @@ android {
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
 }
 dependencies { implementation project(':core') }
+

@@ -50,7 +50,7 @@ jobs:
           path: screenshots/
           if-no-files-found: ignore
   release:
-    if: github.event_name == 'workflow_dispatch' && inputs.publish_release && github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && ((github.event_name == 'workflow_dispatch' && inputs.publish_release) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[release]')))
     needs: build
     runs-on: ubuntu-latest
     permissions:
@@ -76,7 +76,7 @@ jobs:
           chmod 600 "$DUSKWARD_KEYSTORE_PATH"
           bash gradlew :app:assembleRelease --no-daemon
           cp app/build/outputs/apk/release/app-release.apk DuskwardCompany.apk
-          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose DuskwardCompany.apk
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs DuskwardCompany.apk
       - name: Publish APK
         env:
           GH_TOKEN: ${{ github.token }}
@@ -84,4 +84,10 @@ jobs:
           set -euo pipefail
           version=$(sed -n "s/.*versionName '\([^']*\)'.*/\1/p" app/build.gradle | head -1)
           code=$(sed -n 's/.*versionCode \([0-9]*\).*/\1/p' app/build.gradle | head -1)
-          gh release create "v${version}-build${code}" DuskwardCompany.apk --target "$GITHUB_SHA" --prerelease --title "Duskward Company ${version}" --generate-notes
+          tag="v${version}-build${code}"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "Release already exists; refusing to overwrite version."
+            exit 0
+          fi
+          gh release create "$tag" DuskwardCompany.apk --target "$GITHUB_SHA" --prerelease --title "Duskward Company ${version}" --generate-notes
+

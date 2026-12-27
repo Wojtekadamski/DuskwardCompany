@@ -74,6 +74,9 @@ public final class GameSmokeInstrumentation extends Instrumentation {
             startGame();
             screenshot("01-menu");tap(250,420);checkpoint(Campaign.Mode.INTRO,0);
             tap(250,490);checkpoint(Campaign.Mode.HUB,0);screenshot("02-town");
+            tap(815,520);checkpoint(Campaign.Mode.CHRONICLE,0);screenshot("02a-chronicle");
+            tap(740,125);checkpoint(Campaign.Mode.CHRONICLE,0);screenshot("02b-hero-stories");
+            tap(810,524);checkpoint(Campaign.Mode.HUB,0);
             tap(160,437);checkpoint(Campaign.Mode.PARTY,0);
             tap(140,175);checkpoint(Campaign.Mode.PARTY,0,0);
             tap(380,175);checkpoint(Campaign.Mode.PARTY,0,0,1);
@@ -83,6 +86,16 @@ public final class GameSmokeInstrumentation extends Instrumentation {
             screenshot("05-combat");tap(580,220);tap(655,426);checkpoint(Campaign.Mode.COMBAT,1,0,1,6);
             runOnMainSync(() -> activity.finish());waitForIdleSync();
             startGame();tap(250,355);checkpoint(Campaign.Mode.COMBAT,1,0,1,6);screenshot("06-resume");
+            // Separate fixture: a survivor of the first contract now has a personal choice.
+            Campaign fixture=new Campaign(73);
+            fixture.chooseIntro(0);
+            fixture.roster.get(0).expeditions=1;
+            fixture.openChronicle();
+            runOnMainSync(()->{view.g=fixture;view.menu=false;view.journalTab=1;view.personalHero=0;view.personalPage=0;view.changed();});
+            waitForIdleSync();SystemClock.sleep(120);waitForIdleSync();
+            screenshot("07-personal-choice");tap(675,378);checkpoint(Campaign.Mode.CHRONICLE,0);
+            if(activity.load().roster.get(0).personalChoice!=1)throw new AssertionError("Personal choice not persisted");
+            screenshot("08-personal-resolved");
             report.putString("stream","\nDUSKWARD_INSTRUMENTED_SMOKE_PASS\n");finish(Activity.RESULT_OK,report);
         } catch(Throwable failure) {
             report.putString("stream","\nDUSKWARD_INSTRUMENTED_SMOKE_FAIL: "+android.util.Log.getStackTraceString(failure)+"\n");
@@ -90,3 +103,4 @@ public final class GameSmokeInstrumentation extends Instrumentation {
         }
     }
 }
+

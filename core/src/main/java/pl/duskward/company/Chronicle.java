@@ -1,0 +1,38 @@
+package pl.duskward.company;
+
+import java.util.*;
+
+/** Authored story beats, stable by hero ID. No randomly assigned personality. */
+public final class Chronicle {
+    private Chronicle(){}
+    public record Personal(String title,String scene,String care,String pragmatic,String accepted,String resolved){}
+    static final List<Personal> PERSONAL=Collections.unmodifiableList(Arrays.asList(
+      new Personal("Pusta tabliczka","Seren odkrywa listę z mostu. W miejscu imienia jej brata pozostała tylko kropka. Mira może odtworzyć fragment imienia, ale musiałaby poświęcić zapasy archiwum.","Sfinansuj poszukiwania","Zachowaj list do później","Teraz wiem, że nie szukam sama.","Nie zapomnę. Ale dziś mamy innych do ochrony."),
+      new Personal("Głos z popiołu","Rusk słyszy w mieście tę samą kołysankę, którą znał z rodzinnej wioski. Śpiewa ją bezimienna staruszka, prosząc o nocleg.","Zorganizuj jej schronienie","Poproś o drogę do wioski","Może jeszcze ktoś pamięta nas wszystkich.","Droga jest ważniejsza niż kolejna noc."),
+      new Personal("Sala bez herbu","Ilya otrzymuje zaproszenie od dawnych uczniów. Chcą odbudować szkołę, ale jej herb został wymazany z kamienia.","Pomóż odbudować szkołę","Wykorzystaj kontakty uczniów","Mistrzostwo to coś więcej niż zwycięstwo.","Dawne lekcje jeszcze się przydadzą."),
+      new Personal("Wstążki na wietrze","Mara rozpoznaje jedną z wstążek przy straganie. Dziecko pyta, czy znało osobę, która ją nosiła.","Opłacisz poszukiwanie rodziny","Zachowaj wstążkę jako wskazówkę","Jeszcze raz komuś oddamy imię.","To ślad. Nie pozwolę mu zniknąć."),
+      new Personal("Przejście dzieci","Kest dowiaduje się, że jego dawna kryjówka została zajęta przez straż. Nadal chowają się tam dzieci.","Zorganizuj bezpieczny nocleg","Zabezpiecz tajne przejście","Dzieci nie są ceną za nasze zwycięstwo.","Niech przejście posłuży nam jeszcze raz."),
+      new Personal("Minuta bez wskazówek","Nela znalazła części zegara, który potrafi mierzyć czas mimo uderzeń dzwonu. Mechanik prosi jednak o pomoc w naprawie warsztatu.","Pomóż mechanikowi","Kup wyłącznie mechanizm","Teraz czas należy także do innych.","W końcu mam coś, co działa."),
+      new Personal("Podpis sprzed narodzin","Orin rozpoznaje swój podpis na kartce, na której widnieje data sprzed stu lat. Uczona chce zbadać dokument wspólnie z nim.","Opłać badania","Zatrzymaj runę na własny użytek","Nie muszę mierzyć się z tym sam.","Prawda będzie czekać, moc nie."),
+      new Personal("Sól i próg","Tala znajduje dom, którego nie poznaje mimo rozsypanej przez siebie soli. Mieszkańcy błagają o lekarstwo dla chorego dziecka.","Zostaw lekarstwa","Zabierz próbkę do badań","Być może dom to ludzie, nie ściany.","Jeśli zrozumiem chorobę, ocalę więcej."),
+      new Personal("Dwie strony rebelii","Vela spotyka dwóch rannych wrogich sobie żołnierzy; obaj twierdzą, że kiedyś ich ratowała. Potrzeba opatrunków.","Ulecz obydwu","Zażądaj informacji za pomoc","Nie muszę wybierać, kto zasługuje na życie.","Niech ich wiedza ochroni następnych."),
+      new Personal("Modlitwa bez boga","Garin spotyka osobę, która zapomniała wszystkie słowa modlitwy, ale wciąż opatruje rannych w świątyni.","Pomóż jej utrzymać przytułek","Zbierz dary na wyprawę","Dobro nie potrzebuje imienia.","Wiara jest także obowiązkiem wobec drużyny."),
+      new Personal("Melodia ostatniego imienia","Lut słyszy melodię z dawnych lat i odkrywa, że każdy zna inny fragment. W mieście można zebrać chór.","Zorganizuj wspólny koncert","Zachowaj fragmenty pieśni","Teraz to nie jest już tylko moja piosenka.","Pieśń będzie naszym znakiem."),
+      new Personal("Dłoń latarni","Siv spotyka kowala, który poznaje kształt latarni i mówi, że należała do przyjaciela Siva. Kowal zna jego rodzinę.","Zorganizuj spotkanie","Poproś o mapę szlaku","Myślałem, że zostałem ostatni.","Jego dłoń ciągle wskazuje drogę."),
+      new Personal("Las pod kamieniem","Dara odnajduje nasiona drzewa, które miało zniknąć. Można zasadzić je przy latarni lub badać ich właściwości.","Wesprzyj sadzenie","Zbadaj nasiona","Las ma szansę wrócić.","Korzenie nauczą mnie więcej."),
+      new Personal("Cena krwi","Vann rozpoznaje dawnego wierzyciela. Ten oferuje uwolnienie od długu za pomoc bezimiennym.","Spłać dług wspólnie","Zdobądź zapasy na kredyt","Nie tylko krew wiąże ludzi.","Dług kiedyś spłacę, dziś potrzebujemy siły."),
+      new Personal("Kamień pamięta","Toren odnajduje pod mostem kamień, który sam położył. Pęknięcie grozi zawaleniem przeprawy.","Pomóż naprawić most","Zabierz solidny materiał","Nie buduje się mostów tylko dla siebie.","Ten kamień osłoni nas w drodze."),
+      new Personal("Ostatni rozkaz","Asta spotyka ocalałego żołnierza z oddziału, który utraciła. Prosi o wyjaśnienie rodzinom, co się stało.","Opłać spotkanie rodzin","Zachowaj raport dla drużyny","Prawda nie odwróci śmierci, ale pozwoli żyć.","Niech rozkaz nauczy nas przeżyć."),
+      new Personal("Kufer cudzych historii","Jaro ma kufer, którego właściciel od lat nie przychodzi. W środku są cudze imiona, mapy i bilety.","Odszukaj rodziny","Zachowaj mapy","Nie wszystko w kufrze jest łupem.","W tych mapach kryje się droga."),
+      new Personal("Data bez dnia","Eryn odczytuje na kartce datę nieistniejącego dnia i odnajduje list uczennicy z tego okresu.","Wesprzyj badania uczennicy","Zachowaj wyniki dla siebie","Wiedza powinna przywracać imiona.","Nasza wyprawa potrzebuje tej wiedzy."),
+      new Personal("Pierwsza latarnia","Merek spotyka strażniczkę, która przyznaje, że latarnia ocalała dzięki krzywdzie niewinnych. Chce odejść ze służby.","Pomóż jej odejść","Zachowaj straż na placu","Warta ma sens tylko dla żywych.","Jeszcze nie możemy zgasić światła."),
+      new Personal("Wynalazek Rady","Rena znajduje w warsztacie kopię wynalazku, za który wyrzucono ją z gildii. Ktoś używa go bez jej zgody.","Pomóż ujawnić plagiat","Odzyskaj części","Nie jestem narzędziem w cudzych rękach.","Części posłużą nam w walce."),
+      new Personal("Nieznany nauczyciel","Soren spotyka człowieka noszącego symbol szkoły, której sam nie pamięta. Obaj znają ten sam ruch ostrza.","Zorganizuj wspólną lekcję","Zapisz technikę dla kompanii","Nauczyciel może być także uczniem.","Nowe ostrze nie musi mieć przeszłości."),
+      new Personal("Przysięga bez wyroku","Maela poznaje osobę, której odmówiła odebrania życia przed zmierzchem. Prosi, by teraz ochroniła także jej dzieci.","Wesprzyj rodzinę","Zabezpiecz zeznania","Przysięga wciąż coś znaczy.","Zeznania ochronią nas przed Radą."),
+      new Personal("Imiona umarłych","Nox odkrywa w świątyni listę bezimiennych. Jego zaklęcie pozwala odzyskać część wspomnień jednego z nich.","Pomóż przywrócić imię","Zachowaj zaklęcie na wyprawę","Śmierć nie musi oznaczać zapomnienia.","Jeszcze przyjdzie właściwa chwila."),
+      new Personal("Ostatnie dziecko świtu","Liora odnajduje osobę, która nosi imię dziecka urodzonego przed zmierzchem. Nie pamięta go nawet ona sama.","Zapłać za odnowienie pamięci","Zachowaj znak świtu","Nie pozwolę, żeby ostatnie imię zgasło.","To światło poprowadzi nas dalej.")
+    ));
+    public static Personal personal(int hero){return PERSONAL.get(hero);}
+    public static String chapter(int act){return switch(act){case 0->"I · List z martwego miasta";case 1->"II · Dług światła";case 2->"III · Szlak zapomnianych";case 3->"IV · Trzynasta godzina";default->"Epilog · Pamięć świtu";};}
+    public static String result(Campaign g,int quest){if(!g.completed(quest))return "Jeszcze nieodkryte";QuestCatalog.Quest q=QuestCatalog.ALL.get(quest);return (g.publicResult(quest)?q.publicChoice():q.secretChoice());}
+}
